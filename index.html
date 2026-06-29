@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OG Forge — social preview & mockup generator</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#1a1a2e;color:#e0e0e0;display:flex;flex-direction:column}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#111}
+::-webkit-scrollbar-thumb{background:#0f3460;border-radius:3px}
+#topbar{display:flex;align-items:center;height:38px;background:#16213e;border-bottom:1px solid #0f3460;padding:0 12px;flex-shrink:0;gap:8px}
+#topbar .brand{font-weight:600;font-size:15px;color:#e94560}
+.brand span{color:#606080}
+.spacer{flex:1}
+.privacy{font-size:11px;color:#606080}
+#main{flex:1;display:flex;overflow:hidden}
+#sidebar{width:280px;background:#111;border-right:1px solid #0f3460;padding:12px;overflow-y:auto;flex-shrink:0}
+#sidebar h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#606080;margin:12px 0 6px}
+#sidebar h3:first-child{margin-top:0}
+#sidebar label{display:block;font-size:12px;color:#a0a0c0;margin-bottom:3px}
+#sidebar input[type=text],#sidebar input[type=number],#sidebar select{width:100%;padding:5px 8px;background:#1a1a2e;border:1px solid #0f3460;border-radius:4px;color:#e0e0e0;font-size:13px;margin-bottom:6px}
+#sidebar input[type=color]{width:100%;height:30px;border-radius:4px;border:1px solid #0f3460;background:transparent;margin-bottom:6px;cursor:pointer}
+.btn{padding:7px 14px;background:#e94560;color:#fff;border:none;border-radius:5px;font-size:12px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{background:#d63850}
+.btn-secondary{background:#0f3460;color:#a0a0c0}
+.btn-secondary:hover{background:#1a4a80;color:#fff}
+.btn-sm{padding:4px 10px;font-size:11px}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:10px}
+.presets button{padding:5px;background:#0f3460;color:#a0a0c0;border:none;border-radius:4px;font-size:10px;cursor:pointer;text-align:center;line-height:1.3}
+.presets button:hover{background:#1a4a80;color:#fff}
+.presets button.active{background:#e94560;color:#fff}
+.text-item{background:#1a1a2e;border:1px solid #0f3460;border-radius:5px;padding:8px;margin-bottom:4px}
+.text-item-row{display:flex;gap:4px;margin-bottom:4px}
+.text-item-row input[type=text]{flex:1}
+.text-item .del{background:none;border:none;color:#e94560;cursor:pointer;font-size:14px;padding:0 4px}
+#canvas-area{flex:1;display:flex;align-items:center;justify-content:center;background:#0a0a1a;overflow:hidden;padding:16px}
+#canvas-area canvas{max-width:100%;max-height:100%;box-shadow:0 4px 30px rgba(0,0,0,.5);border-radius:0}
+.text-actions{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
+.text-actions button{padding:3px 8px;background:#0f3460;color:#a0a0c0;border:none;border-radius:3px;font-size:10px;cursor:pointer}
+.text-actions button:hover{background:#1a4a80;color:#fff}
+</style>
+</head>
+<body>
+<div id="topbar"><span class="brand">OG<span>Forge</span></span><span class="spacer"></span><span class="privacy">🔒 All local</span></div>
+<div id="main">
+  <div id="sidebar">
+    <h3>Canvas Size</h3>
+    <div class="presets" id="presets">
+      <button data-w="1200" data-h="630" class="active">📘 OG: 1200×630</button>
+      <button data-w="1080" data-h="1080">📱 IG: 1080×1080</button>
+      <button data-w="1920" data-h="1080">🖥 HD: 1920×1080</button>
+      <button data-w="1280" data-h="720">▶️ YT: 1280×720</button>
+      <button data-w="1200" data-h="1200">📐 1:1: 1200×1200</button>
+      <button data-w="800" data-h="800">🔲 800×800</button>
+    </div>
+    <div style="display:flex;gap:4px;margin-bottom:6px">
+      <input type="number" id="cw" value="1200" style="flex:1" onchange="updateSize()">
+      <span style="color:#606080;line-height:30px">×</span>
+      <input type="number" id="ch" value="630" style="flex:1" onchange="updateSize()">
+    </div>
+
+    <h3>Background</h3>
+    <label>Color</label>
+    <input type="color" id="bgColor" value="#1a1a2e" oninput="render()">
+    <label>Gradient</label>
+    <select id="bgGradient" onchange="render()">
+      <option value="">Solid color</option>
+      <option value="linear-gradient(to bottom right, #667eea, #764ba2)">Purple</option>
+      <option value="linear-gradient(to right, #f093fb, #f5576c)">Pink</option>
+      <option value="linear-gradient(to right, #4facfe, #00f2fe)">Ocean</option>
+      <option value="linear-gradient(to right, #f5af19, #f12711)">Sunset</option>
+      <option value="linear-gradient(to right, #0f0c29, #302b63, #24243e)">Night</option>
+      <option value="linear-gradient(to right, #11998e, #38ef7d)">Green</option>
+    </select>
+
+    <h3>Text Layers</h3>
+    <button class="btn btn-secondary btn-sm" onclick="addText()" style="width:100%;margin-bottom:6px">+ Add Text</button>
+    <div id="textLayers"></div>
+
+    <h3>Actions</h3>
+    <button class="btn" onclick="exportPNG()" style="width:100%;margin-bottom:4px">⬇ Export PNG</button>
+    <button class="btn btn-secondary" onclick="exportJPG()" style="width:100%">⬇ Export JPG</button>
+  </div>
+
+  <div id="canvas-area">
+    <canvas id="preview"></canvas>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('preview');
+const ctx = canvas.getContext('2d');
+
+let texts = [];
+let textId = 0;
+let dragging = null, dragOffsetX = 0, dragOffsetY = 0;
+
+function updateSize() {
+  canvas.width = parseInt(document.getElementById('cw').value) || 1200;
+  canvas.height = parseInt(document.getElementById('ch').value) || 630;
+  render();
+}
+
+// Presets
+document.querySelectorAll('#presets button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#presets button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('cw').value = b.dataset.w;
+    document.getElementById('ch').value = b.dataset.h;
+    updateSize();
+  });
+});
+
+function render() {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Background
+  const gradSel = document.getElementById('bgGradient').value;
+  const solidColor = document.getElementById('bgColor').value;
+
+  if (gradSel) {
+    // Parse gradient direction and colors
+    const match = gradSel.match(/linear-gradient\(([^,]+),\s*(.+)\)/);
+    if (match) {
+      const dir = match[1].trim();
+      const colors = match[2].split(',').map(s => s.trim());
+      let angle = 0;
+      if (dir.includes('deg')) angle = parseInt(dir);
+      else if (dir.includes('to right')) angle = 0;
+      else if (dir.includes('to bottom right')) angle = 45;
+      else if (dir.includes('to bottom')) angle = 90;
+      else if (dir.includes('to left')) angle = 180;
+      else if (dir.includes('to top')) angle = 270;
+
+      const rad = angle * Math.PI / 180;
+      const len = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
+      const cx = w/2 + len/2 * Math.cos(rad);
+      const cy = h/2 + len/2 * Math.sin(rad);
+      const g = ctx.createLinearGradient(w/2, h/2, cx, cy);
+      colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c.trim()));
+      ctx.fillStyle = g;
+    } else {
+      ctx.fillStyle = solidColor;
+    }
+  } else {
+    ctx.fillStyle = solidColor;
+  }
+  ctx.fillRect(0, 0, w, h);
+
+  // Draw texts
+  for (const t of texts) {
+    ctx.save();
+    ctx.font = `${t.italic ? 'italic ' : ''}${t.bold ? 'bold ' : ''}${t.size}px ${t.font||'Arial'}`;
+    ctx.textAlign = t.align || 'left';
+    ctx.textBaseline = 'top';
+
+    // Shadow
+    if (t.shadow) {
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
+    }
+
+    // Stroke
+    if (t.stroke) {
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(t.text, t.x, t.y);
+    }
+
+    ctx.fillStyle = t.color || '#ffffff';
+    ctx.fillText(t.text, t.x, t.y);
+    ctx.restore();
+  }
+}
+
+function addText() {
+  const t = {
+    id: textId++,
+    text: 'Your text here',
+    x: 50,
+    y: 50,
+    size: 36,
+    color: '#ffffff',
+    align: 'left',
+    font: 'Arial',
+    bold: false,
+    italic: false,
+    shadow: false,
+    stroke: false,
+  };
+  texts.push(t);
+  renderTextLayers();
+  render();
+}
+
+function removeText(id) {
+  texts = texts.filter(t => t.id !== id);
+  renderTextLayers();
+  render();
+}
+
+function updateText(id, field, value) {
+  const t = texts.find(t => t.id === id);
+  if (t) { t[field] = value; render(); }
+}
+
+function renderTextLayers() {
+  const div = document.getElementById('textLayers');
+  div.innerHTML = '';
+  for (const t of texts) {
+    const item = document.createElement('div');
+    item.className = 'text-item';
+    item.innerHTML = `
+      <div class="text-item-row">
+        <input type="text" value="${t.text.replace(/"/g,'&quot;')}" onchange="updateText(${t.id},'text',this.value)">
+        <button class="del" onclick="removeText(${t.id})">×</button>
+      </div>
+      <div style="display:flex;gap:6px;font-size:11px;align-items:center;flex-wrap:wrap">
+        <span style="color:#606080">X</span><input type="number" value="${t.x}" onchange="updateText(${t.id},'x',parseInt(this.value)||0)" style="width:50px">
+        <span style="color:#606080">Y</span><input type="number" value="${t.y}" onchange="updateText(${t.id},'y',parseInt(this.value)||0)" style="width:50px">
+        <span style="color:#606080">Size</span><input type="number" value="${t.size}" onchange="updateText(${t.id},'size',parseInt(this.value)||12)" style="width:50px">
+        <input type="color" value="${t.color}" onchange="updateText(${t.id},'color',this.value)" style="width:24px;height:24px;padding:0;border:none">
+      </div>
+      <div class="text-actions">
+        <button onclick="updateText(${t.id},'bold',!${t.bold});this.classList.toggle('active')" style="${t.bold?'background:#e94560;color:#fff':''}">B</button>
+        <button onclick="updateText(${t.id},'italic',!${t.italic});this.classList.toggle('active')" style="${t.italic?'background:#e94560;color:#fff':''}">I</button>
+        <button onclick="updateText(${t.id},'shadow',!${t.shadow})">S</button>
+        <button onclick="updateText(${t.id},'stroke',!${t.stroke})">▽</button>
+        <select onchange="updateText(${t.id},'align',this.value)" style="font-size:10px;padding:2px">
+          <option value="left" ${t.align==='left'?'selected':''}>←</option>
+          <option value="center" ${t.align==='center'?'selected':''}>↔</option>
+          <option value="right" ${t.align==='right'?'selected':''}>→</option>
+        </select>
+      </div>
+    `;
+    div.appendChild(item);
+  }
+}
+
+// Canvas drag
+canvas.addEventListener('mousedown', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+  for (const t of texts) {
+    ctx.font = `${t.italic ? 'italic ' : ''}${t.bold ? 'bold ' : ''}${t.size}px ${t.font||'Arial'}`;
+    ctx.textAlign = t.align || 'left';
+    const metrics = ctx.measureText(t.text);
+    let tx = t.x;
+    if (t.align === 'center') tx = t.x - metrics.width/2;
+    else if (t.align === 'right') tx = t.x - metrics.width;
+
+    if (mx >= tx && mx <= tx + metrics.width && my >= t.y && my <= t.y + t.size + 4) {
+      dragging = t;
+      dragOffsetX = mx - t.x;
+      dragOffsetY = my - t.y;
+      break;
+    }
+  }
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+  dragging.x = Math.max(0, mx - dragOffsetX);
+  dragging.y = Math.max(0, my - dragOffsetY);
+  render();
+  renderTextLayers();
+});
+
+canvas.addEventListener('mouseup', () => { dragging = null; });
+canvas.addEventListener('mouseleave', () => { dragging = null; });
+
+function exportPNG() {
+  canvas.toBlob(blob => {
+    const link = document.createElement('a');
+    link.download = 'og-preview.png';
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  }, 'image/png');
+}
+
+function exportJPG() {
+  const tmp = document.createElement('canvas');
+  tmp.width = canvas.width; tmp.height = canvas.height;
+  const tctx = tmp.getContext('2d');
+  tctx.fillStyle = '#fff';
+  tctx.fillRect(0, 0, tmp.width, tmp.height);
+  tctx.drawImage(canvas, 0, 0);
+  tmp.toBlob(blob => {
+    const link = document.createElement('a');
+    link.download = 'og-preview.jpg';
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  }, 'image/jpeg', 0.92);
+}
+
+// Init
+canvas.width = 1200; canvas.height = 630;
+addText();
+</script>
+</body>
+</html>
